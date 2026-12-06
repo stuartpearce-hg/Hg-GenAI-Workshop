@@ -20,6 +20,7 @@ from workshop.loaders import TextBlobLoader, FileSystemModel, TextBlobListLoader
 from workshop.config import get_repo_path, get_db_path
 from workshop.splitters import PHPTextSplitter, CSharpTextSplitter
 from workshop.parsers import PHPSegmenter
+from workshop.vectorstore import save_vectorstore
 from langchain.document_loaders.helpers import detect_file_encodings
 
 console = Console()
@@ -109,5 +110,5 @@ with Progress(*progress_cols) as p:
 
     task_save = p.add_task('Saving Database', total=None)
 
-    db.save_local(get_db_path())
+    save_vectorstore(db, get_db_path())
     p.stop_task(task_save)

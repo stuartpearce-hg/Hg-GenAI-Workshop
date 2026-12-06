@@ -1,12 +1,13 @@
-from langchain_community.vectorstores import FAISS
 from langchain.schema.messages import SystemMessage
 
 from workshop.integration import get_embeddings, get_qa
 from workshop.config import get_repo_path, get_db_path, get_output_path
+from workshop.vectorstore import IncompatibleVectorStoreError, load_vectorstore
 
 from rich import print
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.markup import escape
 from rich.panel import Panel
 from rich.prompt import Prompt
 
@@ -30,8 +31,12 @@ with console.status('Starting...') as status:
     try:
         status.update('Loading [cyan]Context Database...')
         embeddings = get_embeddings()
-        db = FAISS.load_local(get_db_path(), embeddings=embeddings)
+        db = load_vectorstore(get_db_path(), embeddings)
         console.log('Loading [cyan]Context Database -> [green]DONE')
+    except IncompatibleVectorStoreError as e:
+        console.log('Loading [cyan]Context Database -> [red]FAILED')
+        console.print(f'[red]{escape(str(e))}')
+        exit(1)
     except Exception:
         console.log('Loading [cyan]Context Database -> [red]FAILED')
         console.print_exception(show_locals=True)
