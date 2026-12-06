@@ -20,10 +20,14 @@ REPOSITORY_DIRECTORY = Path to source code for analysis
 With pip:
 pip install openai -r requirements.txt
 
-**Build vecotr database of code**  
+**Build vector database of code**  
 Edit line 37 of build.py to refernce file extensions relevant to the codebase e.g. for C# set suffixes=['.cs', '.csproj', '.sln']
 Filtering greatly improves performance by eliminating content thats not relevant to queries from the model context
 Run build.py
+
+build.py saves the database to DATABASE_PATH (default ./databases/current) in an inert, pickle-free format (`hg-genai-workshop-faiss` version 1): `index.faiss` (the raw FAISS index, written with faiss.write_index) and `docstore.json` (document text, metadata and the index-to-document id map). The query scripts never unpickle database files.  
+
+Databases built with the old LangChain pickle format (`index.faiss` + `index.pkl`) are refused when loaded, with the error `IncompatibleVectorStoreError: Vector database at '<path>' cannot be loaded: it uses the legacy pickle format (index.pkl). Only the hg-genai-workshop-faiss v1 format (index.faiss + docstore.json) is supported; legacy pickle (index.pkl) databases are refused and never unpickled. Rebuild it from its source repository with: python build.py`. Rebuild each such database by running build.py against its source repository (REPOSITORY_DIRECTORY); the old index.pkl can then be deleted.  
 
 **Query the code**  
 Uncomment lines 51-55 of query.py and adjust the prompt to provide base context of the nature of code and application working with. This can help focus the range of suggestions made by LLM.
