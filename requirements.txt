@@ -39,6 +39,7 @@ jsonpointer
 langchain
 langchain_community
 langchain_openai
+langchain-anthropic
 langchain-together
 langchain-groq
 langdetect

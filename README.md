@@ -38,3 +38,8 @@ This tooling Uses CrewAI to orchestrate agent based resolution of tasks within a
 Agents can utilise tools which require external setup for Github and Jira
 
 See https://python.langchain.com/docs/integrations/toolkits/github and https://python.langchain.com/docs/integrations/toolkits/jira for setup instructions
+
+Agents only receive read-only GitHub/Jira tools (see `tools/scoped_tools.py`). Tool output (tickets, source, PRs) is treated as untrusted data, not instructions.
+`python appsec_crew.py` runs in read-only mode and proposes changes instead of making them.
+`python appsec_crew.py --allow-writes` attaches narrowly scoped write actions (e.g. comment on a PR, create a branch/file) to the tasks that need them; every write call prints its arguments and only runs if the operator types `approve`. Writes are refused when not run from an interactive terminal.
+Use a GitHub App and Jira token scoped to a sandbox repository/project.
